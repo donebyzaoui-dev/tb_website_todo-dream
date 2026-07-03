@@ -1,15 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>Welcome</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>To-Do List</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 48px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.1);
+      width: 100%;
+      max-width: 520px;
+      padding: 32px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 span.emoji { font-size: 1.6rem; }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .input-row input {
+      flex: 1;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .input-row input:focus { border-color: #6366f1; }
+
+    .input-row button {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: background .2s;
+      line-height: 1;
+    }
+
+    .input-row button:hover { background: #4f46e5; }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .filters button {
+      flex: 1;
+      padding: 6px 0;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: transparent;
+      font-size: .85rem;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .filters button.active {
+      border-color: #6366f1;
+      background: #ede9fe;
+      color: #6366f1;
+    }
+
+    ul#todo-list { list-style: none; }
+
+    ul#todo-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 4px;
+      border-bottom: 1px solid #f1f5f9;
+      animation: fadeIn .25s ease;
+    }
+
+    ul#todo-list li:last-child { border-bottom: none; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    li .check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+    }
+
+    li.done .check {
+      background: #6366f1;
+      border-color: #6366f1;
+    }
+
+    li .check::after {
+      content: '';
+      display: none;
+      width: 5px;
+      height: 9px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translateY(-1px);
+    }
+
+    li.done .check::after { display: block; }
+
+    li .text {
+      flex: 1;
+      font-size: 1rem;
+      color: #1e293b;
+      word-break: break-word;
+      transition: color .2s;
+    }
+
+    li.done .text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    li .del {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: color .2s, background .2s;
+    }
+
+    li .del:hover { color: #ef4444; background: #fee2e2; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      font-size: .85rem;
+      color: #94a3b8;
+    }
+
+    .footer button {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      font-size: .85rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .footer button:hover { text-decoration: underline; }
+
+    .empty {
+      text-align: center;
+      padding: 32px 0;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+  </style>
 </head>
-
 <body>
-    <h1>Welcome!</h1>
-</body>
+  <div class="card">
+    <h1><span class="emoji">✅</span> To-Do List</h1>
 
+    <div class="input-row">
+      <input id="new-task" type="text" placeholder="What needs to be done?" maxlength="200" />
+      <button id="add-btn" title="Add task">+</button>
+    </div>
+
+    <div class="filters">
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="active">Active</button>
+      <button data-filter="done">Done</button>
+    </div>
+
+    <ul id="todo-list"></ul>
+    <p class="empty" id="empty-msg" style="display:none">No tasks here!</p>
+
+    <div class="footer">
+      <span id="count-label">0 items left</span>
+      <button id="clear-done">Clear completed</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'taubyte-todos';
+
+    let todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let filter = 'all';
+
+    const input    = document.getElementById('new-task');
+    const addBtn   = document.getElementById('add-btn');
+    const list     = document.getElementById('todo-list');
+    const emptyMsg = document.getElementById('empty-msg');
+    const countLbl = document.getElementById('count-label');
+    const clearBtn = document.getElementById('clear-done');
+    const filterBtns = document.querySelectorAll('.filters button');
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }
+
+    function render() {
+      const visible = todos.filter(t =>
+        filter === 'all'    ? true :
+        filter === 'active' ? !t.done :
+                               t.done
+      );
+
+      list.innerHTML = '';
+      visible.forEach(todo => {
+        const li = document.createElement('li');
+        if (todo.done) li.classList.add('done');
+
+        const check = document.createElement('button');
+        check.className = 'check';
+        check.title = todo.done ? 'Mark active' : 'Mark done';
+        check.addEventListener('click', () => {
+          const idx = todos.findIndex(t => t.id === todo.id);
+          todos[idx].done = !todos[idx].done;
+          save(); render();
+        });
+
+        const text = document.createElement('span');
+        text.className = 'text';
+        text.textContent = todo.text;
+
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.title = 'Delete';
+        del.textContent = '✕';
+        del.addEventListener('click', () => {
+          todos = todos.filter(t => t.id !== todo.id);
+          save(); render();
+        });
+
+        li.append(check, text, del);
+        list.appendChild(li);
+      });
+
+      const activeCount = todos.filter(t => !t.done).length;
+      countLbl.textContent = `${activeCount} item${activeCount !== 1 ? 's' : ''} left`;
+      emptyMsg.style.display = visible.length === 0 ? 'block' : 'none';
+    }
+
+    function addTask() {
+      const text = input.value.trim();
+      if (!text) return;
+      todos.push({ id: Date.now(), text, done: false });
+      input.value = '';
+      save(); render();
+    }
+
+    addBtn.addEventListener('click', addTask);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      todos = todos.filter(t => !t.done);
+      save(); render();
+    });
+
+    render();
+  </script>
+</body>
 </html>
